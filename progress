@@ -1,0 +1,71 @@
+<html>
+  <head>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+      google.charts.load("current", {packages:["corechart"]});
+      google.charts.setOnLoadCallback(drawChart);
+
+      function drawChart() {
+        const now = new Date();
+        const hours = now.getHours();
+        const minutes = now.getMinutes();
+        const totalMinutes = hours * 60 + minutes;
+
+        let shiftStart, shiftEnd, shiftName;
+        // Ночная смена
+        if (totalMinutes >= 21*60 || totalMinutes < 9*60) {
+          shiftName = "Night Shift";
+          shiftStart = 21*60;
+          if (totalMinutes < 9*60) shiftStart = -3*60; 
+          shiftEnd = shiftStart + 12*60;
+        } 
+        // Дневная смена
+        else {
+          shiftName = "Day Shift";
+          shiftStart = 9*60;
+          shiftEnd = 21*60;
+        }
+
+        let progress = (totalMinutes - shiftStart) / (shiftEnd - shiftStart);
+        if (progress < 0) progress += 1;
+        if (progress > 1) progress = 1;
+
+        const percent = Math.round(progress * 100);
+
+        var data = google.visualization.arrayToDataTable([
+          ['Label', 'Value'],
+          ['Прошло', percent],
+          ['Осталось', 100 - percent]
+        ]);
+
+        var options = {
+          pieHole: 0.6,
+          pieSliceText: 'none',
+          legend: 'none',
+          tooltip: { trigger: 'none' },
+          colors: ['#4CAF50', '#E0E0E0'],
+          chartArea:{width:"100%",height:"100%"}
+        };
+
+        var chart = new google.visualization.PieChart(document.getElementById('donut'));
+        chart.draw(data, options);
+
+        // Центр круга
+        document.getElementById("centerText").innerHTML = `
+          <div style="font-size:28px;font-weight:bold;">${percent}%</div>
+          <div style="font-size:16px;font-weight:bold;color:#444;">${shiftName}</div>
+        `;
+      }
+    </script>
+  </head>
+  <body>
+    <div style="position: relative; width: 300px; height: 300px;">
+      <div id="donut" style="width: 100%; height: 100%;"></div>
+      <div id="centerText" 
+           style="position:absolute;top:50%;left:50%;
+                  transform:translate(-50%,-50%);
+                  text-align:center;">
+      </div>
+    </div>
+  </body>
+</html>
